@@ -25,7 +25,38 @@ adb shell input stylus motionevent UP 800 1305
 sleep 2
 adb exec-out screencap -p > shots/2-portrait-written.png
 
-# 도구 팝오버(활성 펜을 다시 누름) 대신 날짜 서랍 열기: 왼쪽 위 달력 버튼
+# 팝오버: 활성 펜 다시 누르기 → 펜 색·굵기, 종이, 더보기
+adb shell input tap 428 157
+sleep 1.5
+adb exec-out screencap -p > shots/2a-pen-pop.png
+adb shell input keyevent KEYCODE_BACK
+sleep 0.8
+adb shell input tap 1088 78
+sleep 1.5
+adb exec-out screencap -p > shots/2b-paper-pop.png
+# 종이를 모눈으로 바꿔 봄(팝오버 첫 줄 두 번째 칩 근처) 후 닫기
+adb shell input keyevent KEYCODE_BACK
+sleep 0.8
+adb shell input tap 1155 78
+sleep 1.5
+adb exec-out screencap -p > shots/2c-more-pop.png
+adb shell input keyevent KEYCODE_BACK
+sleep 0.8
+# 지우개로 첫 줄 지우기 → 실행 취소
+adb shell input tap 771 157
+sleep 0.5
+adb shell input stylus swipe 600 650 600 780 300
+sleep 1.5
+adb exec-out screencap -p > shots/2d-erased.png
+adb shell input tap 957 78
+sleep 1.5
+adb exec-out screencap -p > shots/2e-undo.png
+adb shell input tap 428 157
+sleep 0.5
+adb shell input keyevent KEYCODE_BACK
+sleep 0.5
+
+# 날짜 서랍 열기: 왼쪽 위 달력 버튼
 adb shell input tap 40 95
 sleep 2
 adb exec-out screencap -p > shots/3-drawer.png

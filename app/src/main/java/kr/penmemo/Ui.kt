@@ -117,7 +117,7 @@ fun hexLumInt(n: Int): Float =
 
 /** 색 고르기 동그라미 */
 @SuppressLint("ViewConstructor")
-class Swatch(ctx: Context, val color: Int, var selected: Boolean) : View(ctx) {
+class Swatch(ctx: Context, val color: Int, var picked: Boolean) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val d = resources.displayMetrics.density
     override fun onDraw(c: Canvas) {
@@ -129,7 +129,7 @@ class Swatch(ctx: Context, val color: Int, var selected: Boolean) : View(ctx) {
             p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = 0xFFB8BEC6.toInt()
             c.drawCircle(cx, cy, r, p)
         }
-        if (selected) {
+        if (picked) {
             p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f * d; p.color = C.ACCENT
             c.drawCircle(cx, cy, r + 3.2f * d, p)
         }
@@ -138,11 +138,11 @@ class Swatch(ctx: Context, val color: Int, var selected: Boolean) : View(ctx) {
 
 /** 굵기 고르기(점 크기로 표시) */
 @SuppressLint("ViewConstructor")
-class WidthDot(ctx: Context, val mm: Float, val color: Int, var selected: Boolean) : View(ctx) {
+class WidthDot(ctx: Context, val mm: Float, val color: Int, var picked: Boolean) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val d = resources.displayMetrics.density
     override fun onDraw(c: Canvas) {
-        if (selected) {
+        if (picked) {
             p.style = Paint.Style.FILL; p.color = C.ACCENT_SOFT
             c.drawRoundRect(2 * d, 2 * d, width - 2 * d, height - 2 * d, 10 * d, 10 * d, p)
         }

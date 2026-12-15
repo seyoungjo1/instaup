@@ -18,6 +18,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.OverScroller
 import androidx.graphics.lowlatency.CanvasFrontBufferedRenderer
+import androidx.graphics.surface.SurfaceControlCompat
 import androidx.input.motionprediction.MotionEventPredictor
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -158,6 +159,9 @@ class NoteView(context: Context, private val settings: Settings) : FrameLayout(c
     private val rtDrawer = SceneDrawer()
     private val uiDrawer = SceneDrawer()
     private var framePending = false
+    // 그리는 스레드가 아직 앞 장면을 그리는 중이면 새 요청을 쌓지 않고 끝난 뒤 한 번만 다시 그림
+    @Volatile private var rtBusySince = 0L
+    private var rtAgain = false
     private var predictor: MotionEventPredictor? = null
     var lowLatencyActive = false
         private set
@@ -253,6 +257,17 @@ class NoteView(context: Context, private val settings: Settings) : FrameLayout(c
             val s = scene
             if (s == null) canvas.drawColor(DESK) else rtDrawer.draw(canvas, s, dp)
         }
+
+        override fun onMultiBufferedLayerRenderComplete(
+            frontBufferedLayerSurfaceControl: SurfaceControlCompat,
+            multiBufferedLayerSurfaceControl: SurfaceControlCompat,
+            transaction: SurfaceControlCompat.Transaction
+        ) {
+            post {
+                rtBusySince = 0L
+                if (rtAgain) { rtAgain = false; render() }
+            }
+        }
     }
 
     private inner class DryView(ctx: Context) : View(ctx) {
@@ -307,7 +322,15 @@ class NoteView(context: Context, private val settings: Settings) : FrameLayout(c
     fun render() {
         scene = buildScene()
         val f = front
-        if (f != null) f.renderMultiBufferedLayer(emptyList()) else dry?.invalidate()
+        if (f != null) {
+            val now = SystemClock.uptimeMillis()
+            if (rtBusySince != 0L && now - rtBusySince < 150) {
+                rtAgain = true
+            } else {
+                rtBusySince = now
+                f.renderMultiBufferedLayer(emptyList())
+            }
+        } else dry?.invalidate()
         notifyPage()
     }
 

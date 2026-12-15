@@ -53,8 +53,6 @@ sleep 1.5
 adb exec-out screencap -p > shots/2e-undo.png
 adb shell input tap 428 157
 sleep 0.5
-adb shell input keyevent KEYCODE_BACK
-sleep 0.5
 
 # 날짜 서랍 열기: 왼쪽 위 달력 버튼
 adb shell input tap 40 95

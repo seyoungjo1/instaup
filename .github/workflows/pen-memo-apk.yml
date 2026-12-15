@@ -1,0 +1,94 @@
+name: pen-memo-apk
+
+on:
+  push:
+    branches: [pen-memo-apk]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: 서명 키 준비
+        env:
+          KS_B64: ${{ secrets.PENMEMO_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/penmemo.p12"
+            echo "PENMEMO_KEYSTORE=$RUNNER_TEMP/penmemo.p12" >> "$GITHUB_ENV"
+            echo "고정 서명 키로 서명합니다"
+          else
+            echo "::warning::서명 키 비밀값이 없어 임시(디버그) 키로 서명합니다. 이 APK 는 나중 판으로 덮어 설치되지 않습니다."
+          fi
+
+      - name: 시험 + APK 만들기
+        env:
+          PENMEMO_KEYSTORE_PASS: ${{ secrets.PENMEMO_KEYSTORE_PASS }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon --stacktrace testDebugUnitTest assembleRelease
+
+      - name: APK 이름 정리
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/PenMemo-1.0.${{ github.run_number }}.apk"
+          ls -la dist
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs dist/*.apk | head -5 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pen-memo-apk
+          path: dist/*.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pen-memo-apk
+          path: dist
+
+      - name: KVM 켜기
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: 에뮬레이터에서 실행·화면 찍기
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/emu-check.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-shots
+          path: shots/
+          if-no-files-found: ignore

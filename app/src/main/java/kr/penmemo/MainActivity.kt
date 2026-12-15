@@ -452,7 +452,8 @@ class MainActivity : Activity(), NoteView.Listener {
 
     private fun row(parent: LinearLayout): LinearLayout {
         val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        parent.addView(r)
+        // 세로 LinearLayout 은 폭이 MATCH_PARENT 인 자식을 '내용에 맞춘 폭' 계산에서 빼므로 WRAP 으로 넣음
+        parent.addView(r, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         return r
     }
 

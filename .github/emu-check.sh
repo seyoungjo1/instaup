@@ -54,6 +54,73 @@ adb exec-out screencap -p > shots/2e-undo.png
 adb shell input tap 428 157
 sleep 0.5
 
+# 획 도중 화면: 지그재그(도형 보정이 걸리지 않음) → 펜을 뗴기 전에 찍음 = 프런트 버퍼 층이 보이는지
+adb shell input stylus motionevent DOWN 300 1450
+adb shell input stylus motionevent MOVE 345 1490
+adb shell input stylus motionevent MOVE 390 1410
+adb shell input stylus motionevent MOVE 435 1490
+adb shell input stylus motionevent MOVE 480 1410
+adb shell input stylus motionevent MOVE 525 1490
+adb shell input stylus motionevent MOVE 570 1410
+adb shell input stylus motionevent MOVE 615 1490
+adb shell input stylus motionevent MOVE 660 1410
+adb shell input stylus motionevent MOVE 705 1490
+adb shell input stylus motionevent MOVE 750 1410
+adb shell input stylus motionevent MOVE 795 1490
+adb exec-out screencap -p > shots/2f-mid-stroke.png
+adb shell input stylus motionevent UP 795 1490
+sleep 1
+
+# 형광펜 한 획(첫 줄 위로)
+adb shell input tap 705 157
+sleep 0.5
+adb shell input stylus swipe 240 705 880 718 500
+sleep 1.5
+adb exec-out screencap -p > shots/2g-highlighter.png
+adb shell input tap 428 157
+sleep 0.5
+
+# 보통 모드(저지연 끔)로 한 획
+adb shell input tap 1155 78
+sleep 1.5
+adb shell input tap 880 690
+sleep 1.5
+adb exec-out screencap -p > shots/2h-lowlatency-off-menu.png
+adb shell input keyevent KEYCODE_BACK
+sleep 0.8
+adb shell input stylus motionevent DOWN 300 1600
+adb shell input stylus motionevent MOVE 345 1640
+adb shell input stylus motionevent MOVE 390 1560
+adb shell input stylus motionevent MOVE 435 1640
+adb shell input stylus motionevent MOVE 480 1560
+adb shell input stylus motionevent MOVE 525 1640
+adb shell input stylus motionevent MOVE 570 1560
+adb shell input stylus motionevent MOVE 615 1640
+adb shell input stylus motionevent MOVE 660 1560
+adb shell input stylus motionevent MOVE 705 1640
+adb shell input stylus motionevent MOVE 750 1560
+adb shell input stylus motionevent MOVE 795 1640
+adb exec-out screencap -p > shots/2i-fallback-mid-stroke.png
+adb shell input stylus motionevent UP 795 1640
+sleep 1
+adb exec-out screencap -p > shots/2j-fallback-done.png
+# 다시 켬
+adb shell input tap 1155 78
+sleep 1.5
+adb shell input tap 880 690
+sleep 1
+adb shell input keyevent KEYCODE_BACK
+sleep 0.8
+
+# 홈 → 다시 열기 → 한 획 (Surface 가 다시 만들어진 뒤)
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+adb shell am start -W -n kr.penmemo.app/kr.penmemo.MainActivity
+sleep 3
+adb shell input stylus swipe 300 1730 900 1700 400
+sleep 1.5
+adb exec-out screencap -p > shots/2k-after-home.png
+
 # 날짜 서랍 열기: 왼쪽 위 달력 버튼
 adb shell input tap 40 95
 sleep 2
@@ -65,6 +132,21 @@ sleep 1
 adb shell settings put system user_rotation 1
 sleep 4
 adb exec-out screencap -p > shots/4-landscape.png
+adb shell input stylus motionevent DOWN 700 800
+adb shell input stylus motionevent MOVE 745 840
+adb shell input stylus motionevent MOVE 790 760
+adb shell input stylus motionevent MOVE 835 840
+adb shell input stylus motionevent MOVE 880 760
+adb shell input stylus motionevent MOVE 925 840
+adb shell input stylus motionevent MOVE 970 760
+adb shell input stylus motionevent MOVE 1015 840
+adb shell input stylus motionevent MOVE 1060 760
+adb shell input stylus motionevent MOVE 1105 840
+adb shell input stylus motionevent MOVE 1150 760
+adb shell input stylus motionevent MOVE 1195 840
+adb exec-out screencap -p > shots/4b-landscape-mid-stroke.png
+adb shell input stylus motionevent UP 1195 840
+sleep 1
 
 # 앱을 다시 열어 저장 확인
 adb shell am force-stop kr.penmemo.app

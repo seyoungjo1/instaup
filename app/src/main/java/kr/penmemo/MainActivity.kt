@@ -29,7 +29,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.util.concurrent.Callable
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class MainActivity : Activity(), NoteView.Listener {
 
@@ -99,6 +101,7 @@ class MainActivity : Activity(), NoteView.Listener {
 
     override fun onPause() {
         saveNow()
+        runCatching { io.submit(Runnable {}).get(3, TimeUnit.SECONDS) }
         super.onPause()
     }
 
@@ -337,7 +340,9 @@ class MainActivity : Activity(), NoteView.Listener {
     private fun openDay(ds: String) {
         saveNow()
         popup?.dismiss()
-        val d = store.load(ds, settings.paper) ?: Day.blank(ds, settings.paper)
+        // 저장과 같은 대기열에서 읽어야 방금 넣은 저장이 끝난 뒤의 파일을 읽는다
+        val d = runCatching { io.submit(Callable { store.load(ds, settings.paper) }).get(5, TimeUnit.SECONDS) }.getOrNull()
+            ?: Day.blank(ds, settings.paper)
         note.setDay(d)
         followToday = ds == Dates.today()
         updateHeader()
@@ -623,6 +628,7 @@ class MainActivity : Activity(), NoteView.Listener {
             append("화면에 바로 그리기(프런트 버퍼): ").append(if (note.lowLatencyActive) "켜짐" else "꺼짐").append('\n')
             append("펜 입력 즉시 받기: ").append(if (note.unbufferedSupported) "켜짐" else "지원 안 함").append('\n')
             append("펜 끝 예측: ").append(if (note.lowLatencyActive) "쓰지 않음(바로 그리기 사용 중)" else "켜짐").append('\n')
+            append("마지막 입력: ").append(note.lastInputKind).append("  (펜으로 써도 안 써지면 '손가락으로 쓰기'를 켜세요)").append('\n')
             append("Android ").append(Build.VERSION.RELEASE).append(" · 펜 메모 ").append(ver)
         }
         p.addView(label(this, diag, 12f, C.SUB).apply { setLineSpacing(dp(3f), 1f); setPadding(dpi(10f), dpi(4f), dpi(10f), 0) })

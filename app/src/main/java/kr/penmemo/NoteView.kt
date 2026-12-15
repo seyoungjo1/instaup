@@ -186,6 +186,9 @@ class NoteView(context: Context, private val settings: Settings) : FrameLayout(c
 
     private var ink: Ink? = null
     private var penId = -1
+    /** 진단용: 마지막으로 화면에 닿은 입력의 종류 */
+    var lastInputKind = "아직 없음"
+        private set
     private var lastPenNear = 0L
     private var lastPenUp = 0L
     private var cursorX = 0f; private var cursorY = 0f; private var cursorR = 0f
@@ -493,6 +496,13 @@ class NoteView(context: Context, private val settings: Settings) : FrameLayout(c
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = ev.actionIndex
                 val tt = ev.getToolType(i)
+                lastInputKind = when (tt) {
+                    MotionEvent.TOOL_TYPE_STYLUS -> "펜"
+                    MotionEvent.TOOL_TYPE_ERASER -> "펜(지우개 끝)"
+                    MotionEvent.TOOL_TYPE_FINGER -> "손가락"
+                    MotionEvent.TOOL_TYPE_MOUSE -> "마우스"
+                    else -> "알 수 없음"
+                }
                 if (isPen(tt)) penDown(ev, i)
                 else fingerDown(ev, i)
             }

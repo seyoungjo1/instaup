@@ -44,7 +44,8 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/PenMemo-1.0.${{ github.run_number }}.apk"
           ls -la dist
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs dist/*.apk | head -5 || true
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs dist/*.apk | head -5 || true
 
       - uses: actions/upload-artifact@v4
         with:
